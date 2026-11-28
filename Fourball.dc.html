@@ -784,27 +784,29 @@ class Component extends DCLogic {
       name: s.teams[i].name, bg: hasTeam && i === myTeam ? 'var(--color-neutral-200)' : 'transparent', open: () => this.setState({ screen: 'detail', detail: i }),
       cells: [cell(c.thru === 18 ? 'F' : c.thru, false), cell(c.birdies, lead.bird.idx.includes(i))]
         .concat(nineKeys.map(k => cell(c[k].started ? toPar(c[k].rel) : '—', lead[k].idx.includes(i)))) }));
-    const prizeLeaders = prizes.map(p => ({ label: p.label, winners: lead[p.key].idx.length ? lead[p.key].idx.map(i => s.teams[i].name).join(' / ') : '—', value: lead[p.key].value || 'No score yet' }));
+    const prizeLeaders = prizes.map(p => ({ label: p.label, winners: lead[p.key].idx.length ? lead[p.key].idx.map(i => tName(i)).join(' / ') : '—', value: lead[p.key].value || 'No score yet' }));
 
     const dc = calcs[s.detail], dAll = s.teams[s.detail].players;
     // Team card: only slots with a player get a column. dIx maps columns back to slot numbers.
     const dIx = dAll.map((p, i) => p.pid ? i : -1).filter(i => i >= 0), dpl = dIx.map(i => dAll[i]);
-    const teamCols = f === 'gn' ? ['G', 'N'] : f === 'gg' ? ['G'] : ['N'];
+    // Last column (T = team): the team's score to par (two counted balls vs. 2 × par), per hole and for Out/In/Tot.
+    const teamCols = ['T'];
+    const relFg = v => v != null && v < 0 ? 'var(--color-accent-700)' : 'var(--color-text)';
     const head = { t: '', fg: 'var(--color-text)', w: 800, sub: '' };
     const C = (t, o = {}) => Object.assign({ t, fg: 'var(--color-text)', w: 500, sub: '' }, o);
     const ini = n => n.split(' ').map(x => x[0]).join('');
     const cardRows = [{ bg: 'transparent', rule: '2px solid var(--color-text)', cells: [C('Hole', { w: 800 }), C('Par', { w: 800 })].concat(dpl.map(p => C(ini(p.name), { w: 800 })), teamCols.map(x => C(x, { w: 800 }))) }];
     const sumRow = (label, from, to) => {
       const hs = dc.holes.slice(from, to);
-      const tot = k => hs.every(x => x[k] != null) ? hs.reduce((a, x) => a + x[k], 0) : '';
+      const done = hs.filter(x => x.complete), rel = done.length ? done.reduce((a, x) => a + x.tt - x.par * 2, 0) : null;
       return { bg: 'var(--color-surface)', rule: '2px solid var(--color-text)', cells: [C(label, { w: 800 }), C(hs.reduce((a, x) => a + x.par, 0), { w: 800 })]
         .concat(dIx.map(pi => C(hs.every(x => x.gross[pi] != null) ? hs.reduce((a, x) => a + x.gross[pi], 0) : '', { w: 800 })),
-          teamCols.map(k => C(tot(k === 'G' ? 'tg' : 'tn'), { w: 800 }))) };
+          teamCols.map(() => C(rel == null ? '' : toPar(rel), { w: 800, fg: relFg(rel) }))) };
     };
     dc.holes.forEach((x, i) => {
       cardRows.push({ bg: 'transparent', rule: '1px solid var(--color-divider)', cells: [C(i + 1, { w: 700 }), C(x.par)].concat(
         dIx.map(pi => [x.gross[pi], pi]).map(([g, pi]) => C(g ?? '', { sub: '•'.repeat(x.strokes[pi]), w: x.gIdx.includes(pi) || x.nIdx.includes(pi) ? 800 : 400, fg: g != null && g < x.par ? 'var(--color-accent-700)' : 'var(--color-text)' })),
-        teamCols.map(k => C(k === 'G' ? (x.tg ?? '') : (x.tn ?? ''), { w: 800 }))) });
+        teamCols.map(() => { const r = x.complete ? x.tt - x.par * 2 : null; return C(r == null ? '' : toPar(r), { w: 800, fg: relFg(r) }); })) });
       if (i === 8) cardRows.push(sumRow('Out', 0, 9));
     });
     cardRows.push(sumRow('In', 9, 18), sumRow('Tot', 0, 18));
@@ -813,7 +815,7 @@ class Component extends DCLogic {
     const prizeRows = prizes.map(p => {
       const w = lead[p.key];
       w.idx.forEach(i => won[i] += per / w.idx.length);
-      return { label: p.label, winners: w.idx.length ? w.idx.map(i => s.teams[i].name).join(' / ') + (w.idx.length > 1 ? ' (tie)' : '') : 'No winner yet', value: w.value, amount: w.idx.length > 1 ? money(per / w.idx.length) + ' each' : money(per) };
+      return { label: p.label, winners: w.idx.length ? w.idx.map(i => tName(i)).join(' / ') + (w.idx.length > 1 ? ' (tie)' : '') : 'No winner yet', value: w.value, amount: w.idx.length > 1 ? money(per / w.idx.length) + ' each' : money(per) };
     });
     const nf = v => v > 0 ? 'var(--color-accent-700)' : 'var(--color-text)';
     const payGroups = s.teams.map((t, i) => {
