@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fourball</title>
+<title>KCScores</title>
 <meta name="theme-color" content="#f3f2f2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Fourball">
+<meta name="apple-mobile-web-app-title" content="KCScores">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
 // Installable app: register the service worker on the deployed site only
@@ -23,7 +23,7 @@ if ('serviceWorker' in navigator && window.top === window.self && location.proto
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="_ds/modernist-cf8d7cfc-b9c0-4def-9741-cbdd89be2e6e/styles.css">
+<link rel="stylesheet" href="_ds/modernist-cf8d7cfc-b9c0-4def-9741-cbdd89be2e6e/styles.css?v=2">
 <script src="_ds/modernist-cf8d7cfc-b9c0-4def-9741-cbdd89be2e6e/_ds_bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&amp;display=swap">
@@ -205,7 +205,7 @@ if ('serviceWorker' in navigator && window.top === window.self && location.proto
           </sc-for>
         </div>
       </sc-for>
-      <div style="padding:var(--space-3) var(--space-4);font-size:12px;line-height:1.5">Dots mark handicap strokes. Bold balls counted for the team. Red = birdie or better.</div>
+      <div style="padding:var(--space-3) var(--space-4);font-size:12px;line-height:1.5">Dots mark handicap strokes. Bold balls counted for the team. Green = birdie or better.</div>
     </sc-if>
 
     <sc-if value="{{ isPay }}" hint-placeholder-val="{{ false }}">

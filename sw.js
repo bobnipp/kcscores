@@ -1,8 +1,8 @@
-// Fourball service worker.
+// KCScores service worker.
 // Scores are live, so the app's own files are network-first: phones always get
 // the latest deploy when they have signal, and fall back to the cached copy
 // when they don't. Bump VERSION only if you add or rename files in FILES.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `shell-${VERSION}`, RUNTIME = 'runtime-v1';
 const DS = '_ds/modernist-cf8d7cfc-b9c0-4def-9741-cbdd89be2e6e/';
 const FILES = [
