@@ -255,6 +255,7 @@ if ('serviceWorker' in navigator && window.top === window.self && location.proto
             <label style="display:flex;flex-direction:column;gap:var(--space-1);font-size:13px;font-weight:600;min-width:0">Name<input class="input" value="{{ draftName }}" onChange="{{ setDraftName }}" placeholder="First Last" style="min-width:0"></label>
             <label style="display:flex;flex-direction:column;gap:var(--space-1);font-size:13px;font-weight:600;min-width:0">Index<input class="input" type="number" step="0.1" inputmode="decimal" value="{{ draftIndex }}" onChange="{{ setDraftIndex }}" placeholder="0.0" style="min-width:0"></label>
           </div>
+          <label style="display:flex;flex-direction:column;gap:var(--space-1);font-size:13px;font-weight:600;min-width:0">GHIN number<input class="input" type="text" inputmode="numeric" autocomplete="off" maxlength="10" value="{{ draftGhin }}" onChange="{{ setDraftGhin }}" required placeholder="Required" style="min-width:0"></label>
           <div style="display:grid;grid-template-columns:2fr 1fr;gap:var(--space-2)">
             <button class="btn btn-primary" onClick="{{ saveDraft }}" disabled="{{ draftInvalid }}" style="height:48px">Save player</button>
             <button class="btn btn-ghost" onClick="{{ closeAdd }}" style="height:48px">Cancel</button>
@@ -276,8 +277,9 @@ if ('serviceWorker' in navigator && window.top === window.self && location.proto
                 <label style="display:flex;flex-direction:column;gap:var(--space-1);font-size:13px;font-weight:600;min-width:0">Name<input class="input" value="{{ p.name }}" onChange="{{ p.setName }}" style="min-width:0"></label>
                 <label style="display:flex;flex-direction:column;gap:var(--space-1);font-size:13px;font-weight:600;min-width:0">Index<input class="input" type="number" step="0.1" inputmode="decimal" value="{{ p.indexRaw }}" onChange="{{ p.setIndex }}" style="min-width:0"></label>
               </div>
+              <label style="display:flex;flex-direction:column;gap:var(--space-1);font-size:13px;font-weight:600;min-width:0">GHIN number<input class="input" type="text" inputmode="numeric" autocomplete="off" maxlength="10" value="{{ p.ghin }}" onChange="{{ p.setGhin }}" required placeholder="Required" style="min-width:0"></label>
               <div style="display:grid;grid-template-columns:2fr 1fr;gap:var(--space-2)">
-                <button class="btn btn-primary" onClick="{{ p.done }}" style="height:48px">Done</button>
+                <button class="btn btn-primary" onClick="{{ p.done }}" disabled="{{ p.doneDisabled }}" style="height:48px">Done</button>
                 <button class="btn btn-ghost" onClick="{{ p.remove }}" style="height:48px">Remove</button>
               </div>
             </div>
@@ -433,6 +435,8 @@ const SI_DEFAULT = [1,3,5,7,9,11,13,15,17, 2,4,6,8,10,12,14,16,18];
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
 const DEFAULT_TEES = () => [{ id: uuid(), name: 'Blue', rating: 72.4, slope: 131 }, { id: uuid(), name: 'White', rating: 70.1, slope: 125 }, { id: uuid(), name: 'Gold', rating: 67.8, slope: 117 }];
 const PLACEHOLDER_COURSE = { id: null, name: 'No course yet', home: false, par: Array(18).fill(4), si: SI_DEFAULT, tees: [{ id: null, name: '—', rating: 72, slope: 113 }] };
+// GHIN numbers are kept as text (digits only) so leading zeros survive.
+const cleanGhin = v => String(v || '').replace(/\D/g, '').slice(0, 10);
 const byName = (a, b) => a.name.localeCompare(b.name);
 const defaultTeams = () => [0, 1, 2, 3].map(i => ({ id: null, name: String(i + 1), players: [0, 1, 2, 3].map(() => ({ epId: null, pid: null, tee: 1 })) }));
 const emptyScores = teams => teams.map(t => t.players.map(() => Array(18).fill(null)));
@@ -530,7 +534,7 @@ class Component extends DCLogic {
       const err = [c, t, p, e].find(x => x.error); if (err) throw err.error;
       const courses = c.data.map(x => ({ id: x.id, name: x.name, home: x.is_home, par: x.par, si: x.stroke_index,
         tees: t.data.filter(y => y.course_id === x.id).map(y => ({ id: y.id, name: y.name, rating: +y.rating, slope: y.slope })) }));
-      const roster = p.data.map(x => ({ id: x.id, name: x.name, index: x.hcp_index == null ? '' : +x.hcp_index }));
+      const roster = p.data.map(x => ({ id: x.id, name: x.name, index: x.hcp_index == null ? '' : +x.hcp_index, ghin: x.ghin || '' }));
       const ev = e.data[0];
       const home = courses.find(x => x.home) || courses[0];
       let teams = null, scores = null;
@@ -672,25 +676,27 @@ class Component extends DCLogic {
     const live = s.inProgress !== false;
     const fmtIdx = v => v === '' || v == null ? '—' : (+v).toFixed(1);
     const list = s.roster.slice().sort(byName).filter(r => !q || r.name.toLowerCase().includes(q));
-    const draft = s.draft || { name: '', index: '' };
+    const draft = s.draft || { name: '', index: '', ghin: '' };
     return {
       isPlayers: s.screen === 'players', search: s.search || '',
       setSearch: e => { const v = e.target.value; this.setState({ search: v }); },
-      adding: !!s.adding, openAdd: () => this.setState({ adding: true, editingId: null, draft: { name: '', index: '' } }), closeAdd: () => this.setState({ adding: false }),
-      draftName: draft.name, draftIndex: draft.index, draftInvalid: !draft.name.trim(),
+      adding: !!s.adding, openAdd: () => this.setState({ adding: true, editingId: null, draft: { name: '', index: '', ghin: '' } }), closeAdd: () => this.setState({ adding: false }),
+      draftName: draft.name, draftIndex: draft.index, draftGhin: draft.ghin || '', draftInvalid: !draft.name.trim() || !cleanGhin(draft.ghin),
       setDraftName: e => { const v = e.target.value; this.setState(st => ({ draft: Object.assign({}, st.draft, { name: v }) })); },
       setDraftIndex: e => { const v = e.target.value; this.setState(st => ({ draft: Object.assign({}, st.draft, { index: v }) })); },
-      saveDraft: () => { if (!draft.name.trim()) return; const row = { id: uuid(), name: draft.name.trim(), index: draft.index === '' ? '' : +draft.index }; this.mut(n => { n.roster.push(row); n.adding = false; n.draft = null; }); this.queue('pA' + row.id, () => this.sb.from('players').insert({ id: row.id, name: row.name, hcp_index: row.index === '' ? null : row.index })); },
+      setDraftGhin: e => { const v = cleanGhin(e.target.value); this.setState(st => ({ draft: Object.assign({}, st.draft, { ghin: v }) })); },
+      saveDraft: () => { if (!draft.name.trim() || !cleanGhin(draft.ghin)) return; const row = { id: uuid(), name: draft.name.trim(), index: draft.index === '' ? '' : +draft.index, ghin: cleanGhin(draft.ghin) }; this.mut(n => { n.roster.push(row); n.adding = false; n.draft = null; }); this.queue('pA' + row.id, () => this.sb.from('players').insert({ id: row.id, name: row.name, hcp_index: row.index === '' ? null : row.index, ghin: row.ghin })); },
       rosterCount: q ? list.length + ' of ' + s.roster.length + ' players' : s.roster.length + ' players',
       noMatches: list.length === 0, noMatchText: s.roster.length ? 'No players match “' + (s.search || '') + '”.' : 'No players yet. Add your group to build teams faster.',
       playerRows: list.map(r => {
         // Players only belong to a team while an event is in progress.
         const editing = s.editingId === r.id, tm = live ? teamOf[r.id] : null;
-        return { name: r.name, index: fmtIdx(r.index), indexRaw: r.index, viewing: !editing, editing,
+        return { name: r.name, index: fmtIdx(r.index), indexRaw: r.index, ghin: r.ghin || '', doneDisabled: !r.name.trim() || !r.ghin, viewing: !editing, editing,
           onTeam: !!tm, team: tm ? 'Playing today · Team ' + tm : '',
           edit: () => this.setState({ editingId: r.id, adding: false }), done: () => this.setState({ editingId: null }),
           setName: e => { const v = e.target.value; this.mutRoster(r.id, x => x.name = v); if (v.trim()) this.queue('pN' + r.id, () => this.sb.from('players').update({ name: v.trim() }).eq('id', r.id), 500); },
           setIndex: e => { const v = e.target.value; this.mutRoster(r.id, x => x.index = v === '' ? '' : +v); this.queue('pI' + r.id, () => this.sb.from('players').update({ hcp_index: v === '' ? null : +v }).eq('id', r.id), 500); },
+          setGhin: e => { const v = cleanGhin(e.target.value); this.mutRoster(r.id, x => x.ghin = v); if (v) this.queue('pG' + r.id, () => this.sb.from('players').update({ ghin: v }).eq('id', r.id), 500); },
           remove: () => { this.mut(n => { n.roster = n.roster.filter(x => x.id !== r.id); n.teams.forEach(t => t.players.forEach(p => { if (p.pid === r.id) p.pid = null; })); n.editingId = null; }); this.queue('pD' + r.id, () => this.sb.from('players').delete().eq('id', r.id)); } };
       }),
     };

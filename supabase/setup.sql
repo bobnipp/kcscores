@@ -29,6 +29,7 @@ create table if not exists players (
   id          uuid primary key default gen_random_uuid(),
   name        text not null,
   hcp_index   numeric(4,1),
+  ghin        text not null check (ghin ~ '^[0-9]{1,10}$'),  -- text keeps leading zeros
   created_at  timestamptz not null default now()
 );
 

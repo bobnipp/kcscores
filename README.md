@@ -8,6 +8,8 @@ A phone-first scoring app for 4-player teams: 1 gross + 1 net per hole (or 2 gro
 - `support.js`: the runtime the app loads
 - `_ds/`: the stylesheet and design-system bundle
 - `supabase/setup.sql`: database setup (run once in Supabase → SQL Editor)
+- `supabase/add-ghin.sql`: adds the players' GHIN column to a database created before it was in `setup.sql`
+- `supabase/require-ghin.sql`: makes GHIN required in the database; run after every saved player has one
 
 ## Run locally
 
