@@ -124,6 +124,9 @@ if ('serviceWorker' in navigator && window.top === window.self && location.proto
         </div>
       </div>
 
+      <sc-if value="{{ hasGhostNote }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:var(--space-3) var(--space-4);background:var(--color-accent-100);color:var(--color-accent-900);border-bottom:1px solid var(--color-divider);font-size:14px;font-weight:600;line-height:1.35">{{ ghostNote }}</div>
+      </sc-if>
       <sc-for list="{{ entryRows }}" as="r" hint-placeholder-count="4">
         <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--space-3);padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--color-divider)">
           <div style="display:flex;flex-direction:column;gap:2px;min-width:0;align-self:center">
@@ -264,6 +267,9 @@ if ('serviceWorker' in navigator && window.top === window.self && location.proto
           </sc-for>
         </div>
       </sc-for>
+      <sc-if value="{{ hasGhost }}" hint-placeholder-val="{{ false }}">
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 88px;padding:var(--space-3) var(--space-4);font-weight:800;font-size:16px;border-bottom:2px solid var(--color-text)"><span>{{ ghostTotalName }}</span><span style="text-align:right">{{ ghostTotal }}</span></div>
+      </sc-if>
       <div style="height:var(--space-6)"></div>
       </sc-if>
     </sc-if>
@@ -375,11 +381,11 @@ if ('serviceWorker' in navigator && window.top === window.self && location.proto
           <div style="display:grid;grid-template-columns:minmax(0,1fr) 44px 92px 36px;gap:var(--space-2);font-size:12px;text-transform:uppercase;letter-spacing:.06em"><span>Player</span><span>Idx</span><span>Tees</span><span>HCP</span></div>
           <sc-for list="{{ t.players }}" as="p" hint-placeholder-count="4">
             <div style="display:grid;grid-template-columns:minmax(0,1fr) 44px 92px 36px;gap:var(--space-2);align-items:center">
-              <select class="input" value="{{ p.pid }}" onChange="{{ p.setPid }}" style="min-width:0">
+              <select class="input" value="{{ p.pid }}" onChange="{{ p.setPid }}" disabled="{{ p.locked }}" style="min-width:0">
                 <sc-for list="{{ p.opts }}" as="o" hint-placeholder-count="8"><option value="{{ o.v }}" disabled="{{ o.dis }}">{{ o.label }}</option></sc-for>
               </select>
               <div style="font-size:14px;font-weight:600">{{ p.index }}</div>
-              <select class="input" value="{{ p.tee }}" onChange="{{ p.setTee }}" style="min-width:0">
+              <select class="input" value="{{ p.tee }}" onChange="{{ p.setTee }}" disabled="{{ p.locked }}" style="min-width:0">
                 <sc-for list="{{ teeOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.label }}</option></sc-for>
               </select>
               <div style="font-size:17px;font-weight:800">{{ p.hcp }}</div>
@@ -387,6 +393,38 @@ if ('serviceWorker' in navigator && window.top === window.self && location.proto
           </sc-for>
         </div>
       </sc-for>
+
+      <div style="display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);border-top:2px solid var(--color-text);border-bottom:2px solid var(--color-text)">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <span style="font-size:17px;font-weight:800">Ghost player</span>
+          <span style="font-size:13px;line-height:1.4">Plays for one team, then switches to another. Add the player to the starting team above first.</span>
+        </div>
+        <label style="display:flex;flex-direction:column;gap:var(--space-1);font-size:13px;font-weight:600">Player
+          <select class="input" value="{{ ghostPid }}" onChange="{{ setGhost }}" style="min-width:0">
+            <sc-for list="{{ ghostOpts }}" as="o" hint-placeholder-count="8"><option value="{{ o.v }}">{{ o.label }}</option></sc-for>
+          </select>
+        </label>
+        <sc-if value="{{ hasGhost }}" hint-placeholder-val="{{ false }}">
+          <div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--space-4);align-items:end">
+            <div style="display:flex;flex-direction:column;gap:var(--space-1);font-size:13px;font-weight:600">Switches after hole
+              <div style="display:grid;grid-template-columns:44px 48px 44px;border:2px solid var(--color-text)">
+                <button onClick="{{ ghostFewer }}" aria-label="Switch one hole earlier" style="height:44px;border:0;border-right:2px solid var(--color-text);background:transparent;font-size:22px;font-weight:600;cursor:pointer;color:var(--color-text)">−</button>
+                <div aria-live="polite" style="display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800">{{ ghostAfter }}</div>
+                <button onClick="{{ ghostMore }}" aria-label="Switch one hole later" style="height:44px;border:0;border-left:2px solid var(--color-text);background:transparent;font-size:22px;font-weight:600;cursor:pointer;color:var(--color-text)">+</button>
+              </div>
+            </div>
+            <label style="display:flex;flex-direction:column;gap:var(--space-1);font-size:13px;font-weight:600;min-width:0">Then plays for
+              <select class="input" value="{{ ghostTo }}" onChange="{{ setGhostTo }}" style="min-width:0;height:48px">
+                <sc-for list="{{ ghostToOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}" disabled="{{ o.dis }}">{{ o.label }}</option></sc-for>
+              </select>
+            </label>
+          </div>
+          <div style="font-size:14px;font-weight:600;line-height:1.5">{{ ghostLine1 }}<br>{{ ghostLine2 }}</div>
+          <sc-if value="{{ hasGhostWarn }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:var(--space-3);background:var(--color-accent-100);color:var(--color-accent-900);font-size:13px;font-weight:600;line-height:1.4">{{ ghostWarn }}</div>
+          </sc-if>
+        </sc-if>
+      </div>
 
       <div style="height:var(--space-8)"></div>
     </sc-if>
@@ -465,6 +503,24 @@ const cleanGhin = v => String(v || '').replace(/\D/g, '').slice(0, 10);
 const byName = (a, b) => a.name.localeCompare(b.name);
 const defaultTeams = () => [0, 1, 2, 3].map(i => ({ id: null, name: String(i + 1), players: [0, 1, 2, 3].map(() => ({ epId: null, pid: null, tee: 1 })) }));
 const emptyScores = teams => teams.map(t => t.players.map(() => Array(18).fill(null)));
+// Ghost player: one player who switches teams partway through the round. Stored once, on the team he starts
+// with, as sw: { to: team index, after: hole }. withGhost adds him to his second team as a "guest" in its first
+// open slot, and gives every player the holes he counts for that team (from/until, 0-based, until exclusive)
+// and own: [team, slot] where his scores are really kept.
+const withGhost = (teams, scores) => {
+  const T = teams.map((t, ti) => Object.assign({}, t, { players: t.players.map((p, pi) => Object.assign({}, p, { from: 0, until: 18, own: [ti, pi] })) }));
+  const S = scores.map(t => t.slice());
+  T.forEach((t, ti) => t.players.slice().forEach((p, pi) => {
+    if (!p.pid || p.guest || !p.sw || p.sw.to === ti || !T[p.sw.to]) return;
+    const { to, after } = p.sw, open = T[to].players.findIndex(x => !x.pid), slot = open < 0 ? T[to].players.length : open;
+    p.ghost = true; p.until = after;
+    T[to].players[slot] = Object.assign({}, p, { guest: true, from: after, until: 18 });
+    S[to][slot] = S[ti][pi];
+  }));
+  return { teams: T, scores: S };
+};
+const onHole = (p, h) => !!p.pid && h >= p.from && h < p.until;
+const holesLabel = (from, until) => until - from === 1 ? 'hole ' + until : 'holes ' + (from + 1) + '–' + until;
 const loadUI = () => { try { return JSON.parse(localStorage.getItem(UIKEY)) || {}; } catch (e) { return {}; } };
 const saveUI = patch => { try { localStorage.setItem(UIKEY, JSON.stringify(Object.assign(loadUI(), patch))); } catch (e) {} };
 
@@ -576,7 +632,8 @@ class Component extends DCLogic {
         teams = tm.data.map(team => ({ id: team.id, name: team.name, players: [0, 1, 2, 3].map(slot => {
           const r = ep.data.find(x => x.team_id === team.id && x.slot === slot);
           const ti = crs && r ? crs.tees.findIndex(x => x.id === r.tee_id) : -1;
-          return { epId: r ? r.id : null, pid: r ? r.player_id : null, tee: ti >= 0 ? ti : Math.min(1, nT - 1) };
+          return { epId: r ? r.id : null, pid: r ? r.player_id : null, tee: ti >= 0 ? ti : Math.min(1, nT - 1),
+            sw: r && r.switch_team_id && r.switch_after ? { to: tm.data.findIndex(x => x.id === r.switch_team_id), after: r.switch_after } : null };
         }) }));
         const byEp = {}; sc.data.forEach(x => { (byEp[x.event_player_id] = byEp[x.event_player_id] || {})[x.hole] = x.strokes; });
         scores = teams.map(team => team.players.map(pl => Array.from({ length: 18 }, (_, h) => (byEp[pl.epId] || {})[h + 1] ?? null)));
@@ -587,7 +644,7 @@ class Component extends DCLogic {
       const mt = live && ui.eventId === ev.id ? teams.findIndex(x => x.id === ui.teamId) : -1;
       this.setState(st => {
         let hole = st.hole;
-        if (st.loading && mt >= 0) { const fo = Array.from({ length: 18 }, (_, h) => h).find(h => scores[mt].some(row => row[h] == null)); hole = fo == null ? 17 : fo; }
+        if (st.loading && mt >= 0) { const g = withGhost(teams, scores), fo = Array.from({ length: 18 }, (_, h) => h).find(h => g.teams[mt].players.some((p, i) => onHole(p, h) && g.scores[mt][i][h] == null)); hole = fo == null ? 17 : fo; }
         return { loading: false, courses, roster, eventId: ev ? ev.id : null, inProgress: live,
           courseId: live ? ev.course_id : (st.courseId && courses.some(x => x.id === st.courseId) ? st.courseId : home ? home.id : null),
           buyIn: ev && (live || st.loading) ? +ev.buy_in : st.buyIn, format: ev && (live || st.loading) ? ev.format : st.format,
@@ -608,7 +665,7 @@ class Component extends DCLogic {
       const hcp = Math.round((+p.index || 0) * (+tee.slope || 113) / 113 + ((+tee.rating || coursePar) - coursePar));
       return Object.assign({}, p, { tee: ti, teeName: tee.name, hcp });
     }) }));
-    return Object.assign({}, s, { par: c.par, si: c.si, course: c.name, crs: Object.assign({}, c, { tees }), teams });
+    return Object.assign({}, s, { par: c.par, si: c.si, course: c.name, crs: Object.assign({}, c, { tees }) }, withGhost(teams, s.scores));
   }
 
   startNew() {
@@ -620,6 +677,8 @@ class Component extends DCLogic {
     const teamRows = src.map((t, i) => ({ id: uuid(), event_id: evId, position: i, name: t.name || String(i + 1) }));
     const epRows = [];
     src.forEach((t, i) => t.players.forEach((p, slot) => epRows.push({ id: uuid(), event_id: evId, team_id: teamRows[i].id, slot, player_id: p.pid || null, tee_id: tees.length ? tees[Math.min(p.tee, tees.length - 1)].id : null })));
+    // Only sent when there is a ghost player, so events without one don't need the switch_* columns.
+    if (src.some(t => t.players.some(p => p.pid && p.sw))) { let j = 0; src.forEach(t => t.players.forEach(p => { const g = p.pid && p.sw; Object.assign(epRows[j++], { switch_team_id: g ? teamRows[g.to].id : null, switch_after: g ? g.after : null }); })); }
     this.needRefetch = true;
     this.queue('start', async () => {
       let r = await this.sb.from('events').insert({ id: evId, course_id: home.id, buy_in: +s.buyIn || 0, format: s.format, in_progress: true }); if (r.error) return r;
@@ -628,7 +687,7 @@ class Component extends DCLogic {
     });
     saveUI({ teamId: null, eventId: evId });
     let k = 0;
-    const teams = src.map((t, i) => ({ id: teamRows[i].id, name: teamRows[i].name, players: t.players.map(p => ({ epId: epRows[k++].id, pid: p.pid, tee: p.tee })) }));
+    const teams = src.map((t, i) => ({ id: teamRows[i].id, name: teamRows[i].name, players: t.players.map(p => ({ epId: epRows[k++].id, pid: p.pid, tee: p.tee, sw: p.pid ? p.sw || null : null })) }));
     this.setState({ eventId: evId, inProgress: true, courseId: home.id, teams, scores: emptyScores(teams), hole: 0, detail: 0, confirmNew: false, myTeam: null, screen: 'score' });
   }
 
@@ -657,6 +716,51 @@ class Component extends DCLogic {
   mutCourse(fn) { const id = this.editId(); this.mut(n => { const c = n.courses.find(x => x.id === id) || n.courses[0]; if (c) fn(c, n); }); }
   mut(fn) { this.setState(s => { const n = JSON.parse(JSON.stringify(s)); fn(n); return n; }); }
 
+  // Save the event's ghost player (or that there is none). Clears any earlier one first: only one is allowed.
+  saveGhost() {
+    if (!this.state.inProgress || !this.state.eventId) return;
+    this.queue('ghost', async () => {
+      const st = this.state; let g = null;
+      st.teams.forEach(t => t.players.forEach(p => { if (p.pid && p.sw && p.epId) g = { id: p.epId, team: st.teams[p.sw.to].id, after: p.sw.after }; }));
+      let q = this.sb.from('event_players').update({ switch_team_id: null, switch_after: null }).eq('event_id', st.eventId).not('switch_team_id', 'is', null);
+      if (g) q = q.neq('id', g.id);
+      const r = await q; if (r.error || !g) return r;
+      return this.sb.from('event_players').update({ switch_team_id: g.team, switch_after: g.after }).eq('id', g.id);
+    }, 400);
+  }
+
+  ghostVals(s) {
+    const all = []; s.teams.forEach((t, ti) => t.players.forEach((p, pi) => { if (p.pid && !p.guest) all.push({ p, ti, pi }); }));
+    const cur = all.find(x => x.p.ghost), name = i => 'Team ' + s.teams[i].name;
+    // The ghost needs an open spot on his second team, not counting the one being held for a ghost now.
+    const regulars = i => s.teams[i].players.filter(p => p.pid && !p.guest).length;
+    const canJoin = (i, from) => i !== from && regulars(i) < 4;
+    const setSw = fn => { this.mut(n => fn(n.teams)); this.saveGhost(); };
+    const clear = teams => teams.forEach(t => t.players.forEach(p => { p.sw = null; }));
+    const pick = e => {
+      const x = all.find(y => y.p.pid === e.target.value);
+      if (!x) { setSw(clear); return; }
+      const to = s.teams.map((_, i) => i).filter(i => canJoin(i, x.ti)).sort((a, b) => (regulars(a) ? 0 : 1) - (regulars(b) ? 0 : 1) || regulars(a) - regulars(b) || a - b)[0];
+      if (to == null) { this.fail('A ghost player needs an open spot on a second team.'); return; }
+      setSw(teams => { clear(teams); teams[x.ti].players[x.pi].sw = { to, after: cur ? cur.p.sw.after : 9 }; });
+    };
+    const v = { hasGhost: !!cur, noGhost: !cur, ghostPid: cur ? cur.p.pid : '', setGhost: pick,
+      ghostOpts: [{ v: '', label: 'No ghost player' }].concat(all.map(x => ({ v: x.p.pid, label: x.p.name + ' (' + name(x.ti) + ')' }))),
+      ghostTo: '', ghostToOpts: [], setGhostTo: () => {}, ghostAfter: '', ghostFewer: () => {}, ghostMore: () => {}, ghostLine1: '', ghostLine2: '', ghostWarn: '', hasGhostWarn: false, ghostTotal: '', ghostTotalName: '' };
+    if (!cur) return v;
+    const { p, ti, pi } = cur, { to, after } = p.sw;
+    const step = d => () => setSw(teams => { const w = teams[ti].players[pi].sw; if (w) w.after = Math.max(1, Math.min(17, w.after + d)); });
+    const short = [ti, to].filter(i => regulars(i) - (i === ti ? 1 : 0) < 2).map(name); // not counting the ghost
+    const scored = s.scores[ti][pi].some(x => x != null);
+    const warn = short.length ? short.join(' and ') + (short.length > 1 ? ' need' : ' needs') + ' at least 2 other players. A hole only counts when a team has two players on it.'
+      : scored ? p.name + ' already has scores. Changing this moves holes between the two teams; no scores are lost.' : '';
+    return Object.assign(v, { ghostTo: String(to), ghostAfter: after,
+      ghostToOpts: s.teams.map((_, i) => ({ v: String(i), label: name(i) + (i !== ti && !canJoin(i, ti) ? ' (full)' : ''), dis: !canJoin(i, ti) })).filter((_, i) => i !== ti),
+      setGhostTo: e => { const i = +e.target.value; setSw(teams => { const w = teams[ti].players[pi].sw; if (w) w.to = i; }); },
+      ghostFewer: step(-1), ghostMore: step(1),
+      ghostLine1: name(ti) + ': ' + holesLabel(0, after), ghostLine2: name(to) + ': ' + holesLabel(after, 18), ghostWarn: warn, hasGhostWarn: !!warn });
+  }
+
   scoresFor(ti) {
     const s = this.view();
     if (!this.props.simulateComplete) return s.scores[ti];
@@ -666,11 +770,11 @@ class Component extends DCLogic {
 
   teamCalc(ti) {
     const s = this.view(), f = s.format, sc = this.scoresFor(ti), pl = s.teams[ti].players;
-    // Only slots with a player count: a 3-player team's hole is complete once those 3 have scores.
-    const present = pl.map(p => !!p.pid), nPresent = present.filter(Boolean).length;
     const holes = s.par.map((par, h) => {
+      // Only players on the team for this hole count: a 3-player team's hole is complete once those 3 have scores.
+      const present = pl.map(p => onHole(p, h)), nPresent = present.filter(Boolean).length;
       const gross = sc.map((row, i) => present[i] ? row[h] : null);
-      const strokes = pl.map(p => strokesOn(+p.hcp || 0, s.si[h]));
+      const strokes = pl.map((p, i) => present[i] ? strokesOn(+p.hcp || 0, s.si[h]) : 0);
       const complete = nPresent >= 2 && gross.every((v, i) => !present[i] || v != null);
       const net = gross.map((g, i) => g == null ? null : g - strokes[i]);
       const birdies = gross.reduce((a, g) => a + (g == null ? 0 : g <= par - 2 ? 2 : g === par - 1 ? 1 : 0), 0);
@@ -697,7 +801,7 @@ class Component extends DCLogic {
 
   playersVals(s) {
     const q = (s.search || '').trim().toLowerCase();
-    const teamOf = {}; s.teams.forEach(t => t.players.forEach(p => { if (p.pid) teamOf[p.pid] = t.name; }));
+    const teamOf = {}; s.teams.forEach(t => t.players.forEach(p => { if (p.pid && !p.guest) teamOf[p.pid] = t.name + (p.ghost ? ', then Team ' + s.teams[p.sw.to].name : ''); }));
     const live = s.inProgress !== false;
     const fmtIdx = v => v === '' || v == null ? '—' : (+v).toFixed(1);
     const list = s.roster.slice().sort(byName).filter(r => !q || r.name.toLowerCase().includes(q));
@@ -761,7 +865,7 @@ class Component extends DCLogic {
     const final = nActive > 0 && calcs.every((c, i) => !active[i] || c.thru === 18);
     const prizes = this.prizes();
     // Pot = one buy-in for every player actually on a team.
-    const teamSize = s.teams.map(t => t.players.filter(p => p.pid).length), nPlayers = teamSize.reduce((a, b) => a + b, 0);
+    const nPlayers = s.teams.reduce((a, t) => a + t.players.filter(p => p.pid && !p.guest).length, 0); // a ghost pays once
     const pot = nPlayers * (+s.buyIn || 0), per = pot / prizes.length;
     const go = screen => () => this.setState({ screen, menuOpen: false });
     const tName = i => 'Team ' + s.teams[i].name;
@@ -776,8 +880,9 @@ class Component extends DCLogic {
       fg: i === h || mc.holes[i].complete ? 'var(--color-bg)' : 'var(--color-text)' }));
 
     const setScore = (pi, fn) => () => {
-      const v0 = this.state.scores[myTeam][pi][h], v = fn(v0 == null ? s.par[h] : v0), ep = s.teams[myTeam].players[pi].epId, evId = s.eventId;
-      this.mut(n => { n.scores[myTeam][pi][h] = v; });
+      const { epId: ep, own: [ot, op] } = s.teams[myTeam].players[pi], evId = s.eventId;
+      const v0 = this.state.scores[ot][op][h], v = fn(v0 == null ? s.par[h] : v0);
+      this.mut(n => { n.scores[ot][op][h] = v; });
       if (ep) this.queue('s' + ep + '_' + h, () => this.sb.from('scores').upsert({ event_player_id: ep, event_id: evId, hole: h + 1, strokes: v }), 300);
     };
     const entryRows = s.teams[myTeam].players.map((p, pi) => {
@@ -788,14 +893,17 @@ class Component extends DCLogic {
       const mark = v => { const d = v == null ? 0 : v - mh.par; const line = d ? '2px solid currentColor' : '2px solid transparent';
         return { radius: d < 0 ? '50%' : '0', ring: line, ring2: d <= -2 || d >= 2 ? '2px solid currentColor' : 'none', color: d < 0 ? 'var(--color-accent-700)' : 'var(--color-text)' }; };
       const gm = mark(g), nm = mark(n);
-      return { name: p.name, hcp: 'HCP ' + p.hcp + ' · ' + p.teeName, dots: '•'.repeat(st), strokesLabel: st ? st + ' handicap stroke' + (st > 1 ? 's' : '') : '',
+      return { name: p.name, hcp: 'HCP ' + p.hcp + ' · ' + p.teeName + (p.ghost ? ' · Ghost' : ''), dots: '•'.repeat(st), strokesLabel: st ? st + ' handicap stroke' + (st > 1 ? 's' : '') : '',
         netScore: n, netLabel: 'Net ' + n,
         netColor: nm.color, netRadius: nm.radius, netRing: nm.ring, netRing2: nm.ring2,
         score: g, radius: gm.radius,
         color: gm.color,
         ring: gm.ring, ring2: gm.ring2,
         fill: () => { if (saved == null) setScore(pi, v => v)(); }, dec: setScore(pi, v => Math.max(1, v - 1)), inc: setScore(pi, v => Math.min(15, v + 1)) };
-    }).filter((_, pi) => s.teams[myTeam].players[pi].pid); // no row for an empty player slot
+    }).filter((_, pi) => onHole(s.teams[myTeam].players[pi], h)); // only players on this team for this hole
+    // On the first hole after the switch, tell both scorers.
+    const gp = hasTeam && s.teams[myTeam].players.find(p => p.ghost && (p.guest ? p.from : p.until) === h);
+    const ghostNote = !gp ? '' : gp.guest ? gp.name + ' joins your team for ' + holesLabel(h, 18) + '.' : gp.name + ' now plays for Team ' + s.teams[gp.sw.to].name + '.';
     const dash = v => mh.complete ? v : '—';
     const holeSummary = [];
     if (f !== 'nn') holeSummary.push({ label: f === 'gg' ? 'Best 2 gross' : 'Best gross', val: dash(mh.tg) });
@@ -807,10 +915,10 @@ class Component extends DCLogic {
     // Done: save par for players still without a score, then show the hole summary popup.
     const holeDone = () => {
       const pls = s.teams[myTeam].players, evId = s.eventId;
-      if (pls.filter(p => p.pid).length < 2) { advance(); return; } // a hole needs two players to have a team score
-      const blank = pls.map((p, pi) => p.pid && this.state.scores[myTeam][pi][h] == null ? pi : -1).filter(pi => pi >= 0);
+      if (pls.filter(p => onHole(p, h)).length < 2) { advance(); return; } // a hole needs two players to have a team score
+      const blank = pls.map((p, pi) => onHole(p, h) && this.state.scores[p.own[0]][p.own[1]][h] == null ? pi : -1).filter(pi => pi >= 0);
       this.summaryAt = Date.now();
-      this.mut(n => { blank.forEach(pi => { n.scores[myTeam][pi][h] = s.par[h]; }); n.summary = h; });
+      this.mut(n => { blank.forEach(pi => { const [ot, op] = pls[pi].own; n.scores[ot][op][h] = s.par[h]; }); n.summary = h; });
       const rows = blank.filter(pi => pls[pi].epId).map(pi => ({ event_player_id: pls[pi].epId, event_id: evId, hole: h + 1, strokes: s.par[h] }));
       if (!rows.length) return;
       // Never let a default par replace a score this phone hasn't seen yet; refetch to pick that score up.
@@ -844,31 +952,44 @@ class Component extends DCLogic {
       const hs = dc.holes.slice(from, to);
       const done = hs.filter(x => x.complete), rel = done.length ? done.reduce((a, x) => a + x.tt - x.par * 2, 0) : null;
       return { bg: 'var(--color-surface)', rule: '2px solid var(--color-text)', cells: [C(label, { w: 800 }), C(hs.reduce((a, x) => a + x.par, 0), { w: 800 })]
-        .concat(dIx.map(pi => C(hs.every(x => x.gross[pi] != null) ? hs.reduce((a, x) => a + x.gross[pi], 0) : '', { w: 800 })),
+        .concat(dIx.map(pi => {
+          const mine = hs.filter((_, i) => onHole(dAll[pi], from + i)); // a ghost's subtotal covers his holes for this team
+          return C(mine.length && mine.every(x => x.gross[pi] != null) ? mine.reduce((a, x) => a + x.gross[pi], 0) : '', { w: 800 });
+        }),
           teamCols.map(() => C(rel == null ? '' : toPar(rel), { w: 800, fg: relFg(rel) }))) };
     };
     dc.holes.forEach((x, i) => {
       cardRows.push({ bg: 'transparent', rule: '1px solid var(--color-divider)', cells: [C(i + 1, { w: 700 }), C(x.par)].concat(
-        dIx.map(pi => [x.gross[pi], pi]).map(([g, pi]) => C(g ?? '', { sub: '•'.repeat(x.strokes[pi]), w: x.gIdx.includes(pi) || x.nIdx.includes(pi) ? 800 : 400, fg: g != null && g < x.par ? 'var(--color-accent-700)' : 'var(--color-text)' })),
+        dIx.map(pi => [x.gross[pi], pi]).map(([g, pi]) => C(g ?? (onHole(dAll[pi], i) ? '' : '–'), { sub: '•'.repeat(x.strokes[pi]), w: x.gIdx.includes(pi) || x.nIdx.includes(pi) ? 800 : 400, fg: g != null && g < x.par ? 'var(--color-accent-700)' : 'var(--color-text)' })),
         teamCols.map(() => { const r = x.complete ? x.tt - x.par * 2 : null; return C(r == null ? '' : toPar(r), { w: 800, fg: relFg(r) }); })) });
       if (i === 8) cardRows.push(sumRow('Out', 0, 9));
     });
     cardRows.push(sumRow('In', 9, 18), sumRow('Tot', 0, 18));
 
-    const won = s.teams.map(() => 0);
+    const won = s.teams.map(() => 0), paid = s.teams.map(t => t.players.map(() => 0));
+    // A prize is split by the holes each player played for the team within that prize's holes: even
+    // shares for a normal team, a part share for a ghost player.
+    const span = { fo: [0, 9], bo: [9, 18] };
+    const holesIn = (p, key) => { const [a, b] = span[key] || [0, 18]; return p.pid ? Math.max(0, Math.min(b, p.until) - Math.max(a, p.from)) : 0; };
     const prizeRows = prizes.map(p => {
       const w = lead[p.key];
-      w.idx.forEach(i => won[i] += per / w.idx.length);
+      w.idx.forEach(i => {
+        const amt = per / w.idx.length, hs = s.teams[i].players.map(x => holesIn(x, p.key)), sum = hs.reduce((a, b) => a + b, 0);
+        won[i] += amt;
+        if (sum) hs.forEach((n, pi) => { paid[i][pi] += amt * n / sum; });
+      });
       return { label: p.label, winners: w.idx.length ? w.idx.map(i => tName(i)).join(' / ') + (w.idx.length > 1 ? ' (tie)' : '') : 'No winner yet', value: w.value, amount: w.idx.length > 1 ? money(per / w.idx.length) + ' each' : money(per) };
     });
-    const nf = v => v > 0 ? 'var(--color-accent-700)' : 'var(--color-text)';
-    const payGroups = s.teams.map((t, i) => {
-      // A team's winnings split evenly among its own players.
-      const k = teamSize[i] || 1, pw = won[i] / k, pn = pw - (+s.buyIn || 0);
-      return { team: tName(i), won: money(won[i]), net: (pn * k > 0 ? '+' : '') + money(pn * k), netFg: nf(pn),
-        players: t.players.filter(p => p.pid).map(p => ({ name: p.name, won: money(pw), net: (pn > 0 ? '+' : '') + money(pn), netFg: nf(pn) })) };
-    }).filter((_, i) => active[i]) // only teams with players
+    const payGroups = s.teams.map((t, i) => ({ team: tName(i), won: money(won[i]),
+      players: t.players.map((p, pi) => ({ p, pi })).filter(({ p }) => p.pid).map(({ p, pi }) => ({ name: p.name + (p.ghost ? ' (ghost, ' + holesLabel(p.from, p.until) + ')' : ''), won: money(paid[i][pi]) }))
+    })).filter((_, i) => active[i]) // only teams with players
       .sort((a, b) => parseFloat(b.won.replace(/[^0-9.]/g, '')) - parseFloat(a.won.replace(/[^0-9.]/g, '')));
+
+    const ghostVals = this.ghostVals(s);
+    if (ghostVals.hasGhost) {
+      let sum = 0; s.teams.forEach((t, i) => t.players.forEach((p, pi) => { if (p.ghost) { sum += paid[i][pi]; ghostVals.ghostTotalName = p.name + ' total'; } }));
+      ghostVals.ghostTotal = money(sum);
+    }
 
     const edc = s.courses.find(c => c.id === this.editId()) || s.crs;
     const ed = Object.assign({}, edc, { tees: edc.tees && edc.tees.length ? edc.tees : s.crs.tees });
@@ -886,14 +1007,14 @@ class Component extends DCLogic {
       eventTag: live ? 'Event in progress' : 'No event in progress', eventTagClass: live ? 'tag-accent' : 'tag-neutral',
       idle: !s.confirmNew && !s.confirmEnd, confirmingEnd: !!s.confirmEnd,
       askEnd: () => this.setState({ confirmEnd: true, confirmNew: false }), endEvent: () => { const id = s.eventId, fresh = defaultTeams(); this.setState({ inProgress: false, confirmEnd: false, myTeam: null, teams: fresh, scores: emptyScores(fresh) }); if (id) this.queue('end', () => this.sb.from('events').update({ in_progress: false, ended_at: new Date().toISOString() }).eq('id', id)); },
-      pickTeams: s.teams.map((t, i) => ({ name: tName(i), players: t.players.map(p => p.name).filter(Boolean).join(', ') || 'No players yet', meta: calcs[i].thru === 18 ? 'Finished' : calcs[i].thru ? 'Thru ' + calcs[i].thru : '',
+      pickTeams: s.teams.map((t, i) => ({ name: tName(i), players: t.players.filter(p => p.pid && p.name).map(p => p.name + (p.ghost ? ' (' + holesLabel(p.from, p.until) + ')' : '')).join(', ') || 'No players yet', meta: calcs[i].thru === 18 ? 'Finished' : calcs[i].thru ? 'Thru ' + calcs[i].thru : '',
         bg: 'transparent', pick: () => { const first = calcs[i].holes.findIndex(x => !x.complete); saveUI({ teamId: t.id, eventId: s.eventId }); this.setState({ myTeam: i, hole: first < 0 ? 17 : first }); } }))
         .filter((_, i) => s.teams[i].players.some(p => p.pid)), // only teams with players assigned
       noPickTeams: !s.teams.some(t => t.players.some(p => p.pid)),
       changeTeam: () => { saveUI({ teamId: null }); this.setState({ myTeam: null }); }, isBoard: live && s.screen === 'board', isDetail: live && s.screen === 'detail', isPay: live && s.screen === 'pay', isSetup: s.screen === 'setup',
       holeStrip,
       holeTotalFg: mh.complete && mh.tt < mh.par * 2 ? 'var(--color-accent-700)' : 'var(--color-text)',
-      holeNo: h + 1, holePar: mh.par, holeSi: s.si[h], entryRows, holeSummary,
+      holeNo: h + 1, holePar: mh.par, holeSi: s.si[h], entryRows, holeSummary, ghostNote, hasGhostNote: !!ghostNote,
       prevHole: () => this.setState({ hole: (h + 17) % 18 }), holeDone,
       showSummary: s.summary === h && mh.complete, summaryTitle: 'Hole ' + (h + 1) + ' complete',
       summaryHoleScore: mh.complete ? toPar(mh.tt - mh.par * 2) : '—', summaryTeamScore: toPar(mc.to.rel), summaryTeamFg: mc.to.rel < 0 ? 'var(--color-accent-700)' : 'var(--color-text)', summaryThru: 'Thru ' + mc.thru,
@@ -904,7 +1025,7 @@ class Component extends DCLogic {
       prizeLeaders, boardRows, boardCols: 'minmax(0,1.5fr) repeat(' + (2 + nineKeys.length) + ',minmax(0,1fr))',
       boardHead: [{ a: 'Team', b: '' }, { a: 'Thru', b: '' }, { a: 'Bird', b: 'ies' }].concat(nineKeys.map(k => ({ a: hdName[k][0], b: hdName[k][1] }))),
       backToBoard: go('board'), detailThru: dc.thru === 18 ? 'Finished' : 'Thru ' + dc.thru,
-      detailPlayers: dpl.map(p => ({ ini: ini(p.name), name: p.name, hcp: p.hcp })),
+      detailPlayers: dpl.map(p => ({ ini: ini(p.name), name: p.name + (p.ghost ? ' (' + holesLabel(p.from, p.until) + ')' : ''), hcp: p.hcp })),
       cardRows, detailPlayerCols: 'repeat(' + Math.max(1, dpl.length) + ',1fr)',
       cardCols: '44px 36px repeat(' + Math.max(1, dpl.length) + ',minmax(0,1fr)) repeat(' + teamCols.length + ',minmax(0,1fr))',
       potCells: [{ label: 'Pot · ' + nPlayers + (nPlayers === 1 ? ' player' : ' players'), val: money(pot) }, { label: 'Per prize', val: money(per) }, { label: 'Buy-in', val: money(+s.buyIn || 0) }],
@@ -929,11 +1050,13 @@ class Component extends DCLogic {
       formatHelp: { gn: 'Each hole counts the team\u2019s best gross ball and best net ball. Prizes: birdies, front 9, back 9, 18 holes.', gg: 'Each hole counts the team\u2019s two best gross balls. Prizes: birdies, front 9, back 9, 18 holes.', nn: 'Each hole counts the team\u2019s two best net balls. Prizes: birdies, front 9, back 9, 18 holes.' }[f],
       ...this.playersVals(s),
       goPlayers: go('players'),
+      ...ghostVals,
       setupTeams: s.teams.map((t, ti) => ({ name: t.name, setName: e => { const v = e.target.value; this.mut(n => n.teams[ti].name = v); if (t.id) this.queue('tn' + t.id, () => this.sb.from('event_teams').update({ name: v }).eq('id', t.id), 500); },
-        players: t.players.map((p, pi) => ({ name: p.name, hcp: p.pid ? p.hcp : '', index: p.pid ? p.index : '', tee: String(p.tee), pid: p.pid || '',
-          opts: [{ v: '', label: 'Choose player', dis: false }].concat(s.roster.slice().sort(byName).map(r => { const used = s.teams.some((t2, a) => t2.players.some((p2, b) => p2.pid === r.id && !(a === ti && b === pi))); return { v: r.id, label: r.name + (used ? ' (on a team)' : ''), dis: used }; })),
-          setPid: e => { const v = e.target.value; this.mut(n => n.teams[ti].players[pi].pid = v || null); if (p.epId) this.queue('pp' + p.epId, () => this.sb.from('event_players').update({ player_id: v || null }).eq('id', p.epId)); },
-          setTee: e => { const v = +e.target.value, tee = s.crs.tees[v]; this.mut(n => n.teams[ti].players[pi].tee = v); if (p.epId && tee && tee.id) this.queue('pt' + p.epId, () => this.sb.from('event_players').update({ tee_id: tee.id }).eq('id', p.epId)); },
+        players: t.players.map((p, pi) => ({ name: p.name, hcp: p.pid ? p.hcp : '', index: p.pid ? p.index : '', tee: String(p.tee), pid: p.pid || '', locked: !!p.guest,
+          // The ghost's spot on his second team is held for him; change it under Ghost player.
+          opts: p.guest ? [{ v: p.pid, label: p.name + ' (ghost, ' + holesLabel(p.from, p.until) + ')', dis: false }] : [{ v: '', label: 'Choose player', dis: false }].concat(s.roster.slice().sort(byName).map(r => { const used = s.teams.some((t2, a) => t2.players.some((p2, b) => p2.pid === r.id && !p2.guest && !(a === ti && b === pi))); return { v: r.id, label: r.name + (used ? ' (on a team)' : ''), dis: used }; })),
+          setPid: e => { if (p.guest) return; const v = e.target.value; this.mut(n => { const x = n.teams[ti].players[pi]; x.pid = v || null; x.sw = null; }); if (p.ghost) this.saveGhost(); if (p.epId) this.queue('pp' + p.epId, () => this.sb.from('event_players').update({ player_id: v || null }).eq('id', p.epId)); },
+          setTee: e => { if (p.guest) return; const v = +e.target.value, tee = s.crs.tees[v]; this.mut(n => n.teams[ti].players[pi].tee = v); if (p.epId && tee && tee.id) this.queue('pt' + p.epId, () => this.sb.from('event_players').update({ tee_id: tee.id }).eq('id', p.epId)); },
           })) })),
       teeOpts: s.crs.tees.map((t, i) => ({ v: String(i), label: t.name })),
       teeRows: ed.tees.map((t, i) => ({ name: t.name, rating: t.rating, slope: t.slope,

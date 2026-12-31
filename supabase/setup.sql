@@ -61,9 +61,15 @@ create table if not exists event_players (
   slot       smallint not null check (slot between 0 and 3),
   player_id  uuid references players(id) on delete set null,
   tee_id     uuid references tees(id) on delete set null,
+  -- Ghost player: plays for team_id through hole switch_after, then for switch_team_id
+  switch_team_id uuid references event_teams(id) on delete set null,
+  switch_after   smallint check (switch_after between 1 and 17),
   unique (team_id, slot),
   unique (event_id, player_id)
 );
+
+-- only one ghost player per event
+create unique index if not exists one_ghost_per_event on event_players (event_id) where switch_team_id is not null;
 
 -- One row per player per hole
 create table if not exists scores (
