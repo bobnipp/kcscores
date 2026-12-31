@@ -1091,7 +1091,7 @@ class Component extends DCLogic {
       updateReady: !!s.updateReady, applyUpdate: () => location.reload(),
       menuOpen: !!s.menuOpen, toggleMenu: () => this.setState(st => ({ menuOpen: !st.menuOpen })),
       closeMenu: () => this.setState({ menuOpen: false }),
-      menuItems: [['setup', 'Event setup', (live ? 'Event in progress' : 'No event in progress') + ' · ' + s.course], ['players', 'Players', s.roster.length + ' saved players'], ['courses', 'Courses', s.courses.length + (s.courses.length === 1 ? ' saved course' : ' saved courses')]].map(([k, label, meta]) => ({ label, meta, go: go(k), bar: s.screen === k ? 'var(--color-accent)' : 'transparent' })),
+      menuItems: [['setup', 'Event setup', live ? 'Event in progress · ' + s.course : 'No event in progress'], ['players', 'Players', s.roster.length + ' saved players'], ['courses', 'Courses', s.courses.length + (s.courses.length === 1 ? ' saved course' : ' saved courses')]].map(([k, label, meta]) => ({ label, meta, go: go(k), bar: s.screen === k ? 'var(--color-accent)' : 'transparent' })),
       navItems: [
         ['score', 'Score', 'M17 3a2.83 2.83 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3zM15 5l4 4'],
         ['board', 'Leaderboard', 'M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2z'],
