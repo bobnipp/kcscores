@@ -126,20 +126,19 @@ if ('serviceWorker' in navigator && window.top === window.self && location.proto
 
       <sc-for list="{{ entryRows }}" as="r" hint-placeholder-count="4">
         <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--space-3);padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--color-divider)">
-          <div style="display:flex;flex-direction:column;gap:2px;min-width:0;align-self:center;padding-top:26px">
+          <div style="display:flex;flex-direction:column;gap:2px;min-width:0;align-self:center">
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)"><span style="font-weight:700;font-size:17px">{{ r.name }}</span><span aria-label="{{ r.strokesLabel }}" style="color:var(--color-accent-700);font-weight:800;font-size:17px;letter-spacing:1px;line-height:1">{{ r.dots }}</span></div>
             <div style="font-size:13px;display:flex;flex-wrap:wrap;column-gap:var(--space-2);row-gap:2px"><span style="white-space:nowrap">{{ r.hcp }}</span></div>
           </div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:var(--space-1)">
-          <div style="min-height:22px;display:flex;justify-content:flex-end;align-items:center;gap:var(--space-1)"><sc-for list="{{ r.tags }}" as="tg" hint-placeholder-count="0"><span class="tag tag-accent" style="white-space:nowrap">{{ tg.t }}</span></sc-for></div>
           <div style="display:flex;align-items:center;gap:var(--space-2)">
-          <div aria-label="{{ r.netLabel }}" style="width:44px;display:flex;flex-direction:column;align-items:center;gap:1px;opacity:{{ r.netOpacity }};transition:opacity .2s">
+          <div aria-label="{{ r.netLabel }}" style="width:44px;display:flex;flex-direction:column;align-items:center;gap:1px">
             <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em" aria-hidden="true">Net</span>
             <span aria-hidden="true" style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:{{ r.netColor }};border-radius:{{ r.netRadius }};border:{{ r.netRing }};outline:{{ r.netRing2 }};outline-offset:2px">{{ r.netScore }}</span>
           </div>
           <div style="display:grid;grid-template-columns:48px 56px 48px;border:2px solid var(--color-text)">
             <button onClick="{{ r.dec }}" style="height:48px;border:0;border-right:2px solid var(--color-text);background:transparent;font-size:24px;font-weight:600;cursor:pointer;color:var(--color-text)">−</button>
-            <button onClick="{{ r.fill }}" style="height:48px;border:0;background:{{ r.cellBg }};display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:{{ r.color }};cursor:pointer;font-variant-numeric:tabular-nums;padding:0"><span style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:{{ r.radius }};border:{{ r.ring }};outline:{{ r.ring2 }};outline-offset:2px;opacity:{{ r.grossOpacity }};transition:opacity .2s">{{ r.score }}</span></button>
+            <button onClick="{{ r.fill }}" style="height:48px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:{{ r.color }};cursor:pointer;font-variant-numeric:tabular-nums;padding:0"><span style="display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:{{ r.radius }};border:{{ r.ring }};outline:{{ r.ring2 }};outline-offset:2px">{{ r.score }}</span></button>
             <button onClick="{{ r.inc }}" style="height:48px;border:0;border-left:2px solid var(--color-text);background:transparent;font-size:24px;font-weight:600;cursor:pointer;color:var(--color-text)">+</button>
           </div>
           </div>
@@ -155,6 +154,31 @@ if ('serviceWorker' in navigator && window.top === window.self && location.proto
         <button class="btn btn-secondary" onClick="{{ prevHole }}" style="height:52px">← Prev</button>
         <button class="btn btn-primary" onClick="{{ nextHole }}" style="height:52px">{{ nextLabel }}</button>
       </div>
+
+      <sc-if value="{{ showSummary }}" hint-placeholder-val="{{ false }}">
+        <div style="position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:var(--space-4)">
+          <button onClick="{{ summaryBack }}" aria-label="Back to scores" tabindex="-1" style="position:absolute;inset:0;border:0;padding:0;margin:0;background:rgba(0,0,0,.45);cursor:pointer;animation:fb-fade .18s ease-out"></button>
+          <div role="dialog" aria-modal="true" aria-label="{{ summaryTitle }}" style="position:relative;width:100%;max-width:380px;background:var(--color-bg);border:2px solid var(--color-text);box-shadow:var(--shadow-lg);animation:fb-fade .18s ease-out">
+            <div style="padding:var(--space-4);border-bottom:2px solid var(--color-text);font-family:var(--font-heading);font-weight:800;font-size:24px;line-height:1;letter-spacing:-.02em">{{ summaryTitle }}</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:2px solid var(--color-text)">
+              <div style="padding:var(--space-4);border-right:1px solid var(--color-divider)">
+                <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em">Hole score</div>
+                <div style="font-size:56px;font-weight:800;line-height:1.2;color:{{ holeTotalFg }}">{{ summaryHoleScore }}</div>
+                <div style="font-size:13px">Par {{ holePar }}</div>
+              </div>
+              <div style="padding:var(--space-4)">
+                <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em">Team score</div>
+                <div style="font-size:56px;font-weight:800;line-height:1.2;color:{{ summaryTeamFg }}">{{ summaryTeamScore }}</div>
+                <div style="font-size:13px">{{ summaryThru }}</div>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 2fr;gap:var(--space-2);padding:var(--space-4)">
+              <button class="btn btn-secondary" onClick="{{ summaryBack }}" style="height:52px">← Back</button>
+              <button class="btn btn-primary" onClick="{{ summaryNext }}" style="height:52px">{{ nextLabel }}</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
     </sc-if>
 
     <sc-if value="{{ isBoard }}" hint-placeholder-val="{{ false }}">
@@ -500,7 +524,7 @@ class Component extends DCLogic {
     }
   }
 
-  componentWillUnmount() { clearInterval(this.updT); if (this.checkUpdate) document.removeEventListener('visibilitychange', this.checkUpdate); if (this.onSwChange) navigator.serviceWorker.removeEventListener('controllerchange', this.onSwChange); clearTimeout(this.bootT); if (this.ch) this.sb.removeChannel(this.ch); if (this.onVis) document.removeEventListener('visibilitychange', this.onVis); }
+  componentWillUnmount() { clearInterval(this.updT); clearTimeout(this.sumT); if (this.checkUpdate) document.removeEventListener('visibilitychange', this.checkUpdate); if (this.onSwChange) navigator.serviceWorker.removeEventListener('controllerchange', this.onSwChange); clearTimeout(this.bootT); if (this.ch) this.sb.removeChannel(this.ch); if (this.onVis) document.removeEventListener('visibilitychange', this.onVis); }
   componentDidUpdate() { saveUI({ screen: this.state.screen }); }
 
   fail(err) {
@@ -632,6 +656,16 @@ class Component extends DCLogic {
   mutCourse(fn) { const id = this.editId(); this.mut(n => { const c = n.courses.find(x => x.id === id) || n.courses[0]; if (c) fn(c, n); }); }
   mut(fn) { this.setState(s => { const n = JSON.parse(JSON.stringify(s)); fn(n); return n; }); }
 
+  // Hole summary popup: opens once every score is in and the scorer has stopped tapping (+/− can take
+  // several taps), or straight away on "Next hole". Shown once per change, so paging through finished holes skips it.
+  openSummary(h) {
+    const st = this.state;
+    if (this.summaryDue !== h || st.hole !== h || st.screen !== 'score' || st.menuOpen || !st.inProgress || st.myTeam == null || !this.teamCalc(st.myTeam).holes[h].complete) return false;
+    clearTimeout(this.sumT); this.summaryDue = null; this.summaryAt = Date.now();
+    this.setState({ summary: h });
+    return true;
+  }
+
   scoresFor(ti) {
     const s = this.view();
     if (!this.props.simulateComplete) return s.scores[ti];
@@ -753,6 +787,7 @@ class Component extends DCLogic {
     const setScore = (pi, fn) => () => {
       const v0 = this.state.scores[myTeam][pi][h], v = fn(v0 == null ? s.par[h] : v0), ep = s.teams[myTeam].players[pi].epId, evId = s.eventId;
       this.mut(n => { n.scores[myTeam][pi][h] = v; });
+      this.summaryDue = h; clearTimeout(this.sumT); this.sumT = setTimeout(() => this.openSummary(h), 1500);
       if (ep) this.queue('s' + ep + '_' + h, () => this.sb.from('scores').upsert({ event_player_id: ep, event_id: evId, hole: h + 1, strokes: v }), 300);
     };
     const entryRows = s.teams[myTeam].players.map((p, pi) => {
@@ -763,16 +798,10 @@ class Component extends DCLogic {
         return { radius: d < 0 ? '50%' : '0', ring: line, ring2: d <= -2 || d >= 2 ? '2px solid currentColor' : 'none', color: d < 0 ? 'var(--color-accent-700)' : 'var(--color-text)' }; };
       const gm = mark(g), nm = mark(n);
       return { name: p.name, hcp: 'HCP ' + p.hcp + ' · ' + p.teeName, dots: '•'.repeat(st), strokesLabel: st ? st + ' handicap stroke' + (st > 1 ? 's' : '') : '',
-        netScore: n ?? '—', netLabel: n == null ? 'Net: no score yet' : 'Net ' + n + (mh.complete && !mh.nIdx.includes(pi) ? ', not counted' : ''),
-        // once the hole is complete, grey out nets that don't count
-        netOpacity: mh.complete && !mh.nIdx.includes(pi) ? '.3' : '1',
+        netScore: n ?? '—', netLabel: n == null ? 'Net: no score yet' : 'Net ' + n,
         netColor: nm.color, netRadius: nm.radius, netRing: nm.ring, netRing2: nm.ring2,
         score: g ?? '—', radius: gm.radius,
-        // once the hole is complete, grey out gross scores that don't count
-        grossOpacity: mh.complete && !mh.gIdx.includes(pi) ? '.3' : '1',
         color: gm.color,
-        tags: (mh.gIdx.includes(pi) ? [{ t: f === 'gg' ? 'Gross ball' : 'Best gross' }] : []).concat(mh.nIdx.includes(pi) ? [{ t: f === 'nn' ? 'Net ball' : 'Best net' }] : []),
-        cellBg: mh.gIdx.includes(pi) ? 'var(--color-accent-100)' : 'transparent',
         ring: gm.ring, ring2: gm.ring2,
         fill: () => { if (g == null) setScore(pi, v => v)(); }, dec: setScore(pi, v => Math.max(1, v - 1)), inc: setScore(pi, v => Math.min(15, v + 1)) };
     }).filter((_, pi) => s.teams[myTeam].players[pi].pid); // no row for an empty player slot
@@ -781,6 +810,10 @@ class Component extends DCLogic {
     if (f !== 'nn') holeSummary.push({ label: f === 'gg' ? 'Best 2 gross' : 'Best gross', val: dash(mh.tg) });
     if (f !== 'gg') holeSummary.push({ label: f === 'nn' ? 'Best 2 net' : 'Best net', val: dash(mh.tn) });
     holeSummary.push({ label: 'Birdies', val: mh.birdies });
+
+    const advance = () => h === 17 ? this.setState({ screen: 'board', summary: null }) : this.setState({ hole: h + 1, summary: null });
+    // Ignore a score tap that lands on the popup just as it opens.
+    const settled = fn => () => { if (Date.now() - this.summaryAt > 400) fn(); };
 
     const nineKeys = prizes.filter(p => p.key !== 'bird').map(p => p.key);
     const lead = {}; prizes.forEach(p => lead[p.key] = this.winners(calcs, p.key));
@@ -856,7 +889,10 @@ class Component extends DCLogic {
       holeStrip, holeTotal: mh.complete ? (mh.tt - mh.par * 2 === 0 ? 'Even' : toPar(mh.tt - mh.par * 2)) : '—',
       holeTotalFg: mh.complete && mh.tt < mh.par * 2 ? 'var(--color-accent-700)' : 'var(--color-text)',
       holeNo: h + 1, holePar: mh.par, holeSi: s.si[h], entryRows, holeSummary,
-      prevHole: () => this.setState({ hole: (h + 17) % 18 }), nextHole: () => h === 17 ? this.setState({ screen: 'board' }) : this.setState({ hole: h + 1 }),
+      prevHole: () => this.setState({ hole: (h + 17) % 18 }), nextHole: () => { if (!this.openSummary(h)) advance(); },
+      showSummary: s.summary === h && mh.complete, summaryTitle: 'Hole ' + (h + 1) + ' complete',
+      summaryHoleScore: mh.complete ? toPar(mh.tt - mh.par * 2) : '—', summaryTeamScore: toPar(mc.to.rel), summaryTeamFg: mc.to.rel < 0 ? 'var(--color-accent-700)' : 'var(--color-text)', summaryThru: 'Thru ' + mc.thru,
+      summaryBack: settled(() => this.setState({ summary: null })), summaryNext: settled(advance),
       nextLabel: h === 17 ? 'Finish · Leaderboard →' : 'Next hole →',
       prizeLeaders, boardRows, boardCols: 'minmax(0,1.5fr) repeat(' + (2 + nineKeys.length) + ',minmax(0,1fr))',
       boardHead: [{ a: 'Team', b: '' }, { a: 'Thru', b: '' }, { a: 'Bird', b: 'ies' }].concat(nineKeys.map(k => ({ a: hdName[k][0], b: hdName[k][1] }))),
