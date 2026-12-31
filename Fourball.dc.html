@@ -160,15 +160,20 @@ if ('serviceWorker' in navigator && window.top === window.self && location.proto
           <button onClick="{{ summaryBack }}" aria-label="Back to scores" tabindex="-1" style="position:absolute;inset:0;border:0;padding:0;margin:0;background:rgba(0,0,0,.45);cursor:pointer;animation:fb-fade .18s ease-out"></button>
           <div role="dialog" aria-modal="true" aria-label="{{ summaryTitle }}" style="position:relative;width:100%;max-width:380px;background:var(--color-bg);border:2px solid var(--color-text);box-shadow:var(--shadow-lg);animation:fb-fade .18s ease-out">
             <div style="padding:var(--space-4);border-bottom:2px solid var(--color-text);font-family:var(--font-heading);font-weight:800;font-size:24px;line-height:1;letter-spacing:-.02em">{{ summaryTitle }}</div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;border-bottom:2px solid var(--color-text)">
-              <div style="padding:var(--space-4);border-right:1px solid var(--color-divider)">
-                <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em">Hole score</div>
-                <div style="font-size:56px;font-weight:800;line-height:1.2;color:{{ holeTotalFg }}">{{ summaryHoleScore }}</div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:2px solid var(--color-text)">
+              <div style="padding:var(--space-4) var(--space-3);border-right:1px solid var(--color-divider)">
+                <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em">Hole</div>
+                <div style="font-size:40px;font-weight:800;line-height:1.2;color:{{ holeTotalFg }}">{{ summaryHoleScore }}</div>
                 <div style="font-size:13px">Par {{ holePar }}</div>
               </div>
-              <div style="padding:var(--space-4)">
-                <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em">Team score</div>
-                <div style="font-size:56px;font-weight:800;line-height:1.2;color:{{ summaryTeamFg }}">{{ summaryTeamScore }}</div>
+              <div style="padding:var(--space-4) var(--space-3);border-right:1px solid var(--color-divider)">
+                <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em">{{ summaryNineLabel }}</div>
+                <div style="font-size:40px;font-weight:800;line-height:1.2;color:{{ summaryNineFg }}">{{ summaryNineScore }}</div>
+                <div style="font-size:13px">{{ summaryNineThru }}</div>
+              </div>
+              <div style="padding:var(--space-4) var(--space-3)">
+                <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.08em">Total</div>
+                <div style="font-size:40px;font-weight:800;line-height:1.2;color:{{ summaryTeamFg }}">{{ summaryTeamScore }}</div>
                 <div style="font-size:13px">{{ summaryThru }}</div>
               </div>
             </div>
@@ -811,6 +816,7 @@ class Component extends DCLogic {
     if (f !== 'gg') holeSummary.push({ label: f === 'nn' ? 'Best 2 net' : 'Best net', val: dash(mh.tn) });
     holeSummary.push({ label: 'Birdies', val: mh.birdies });
 
+    const nine = h < 9 ? mc.fo : mc.bo; // the nine being played, for the hole summary popup
     const advance = () => h === 17 ? this.setState({ screen: 'board', summary: null }) : this.setState({ hole: h + 1, summary: null });
     // Ignore a score tap that lands on the popup just as it opens.
     const settled = fn => () => { if (Date.now() - this.summaryAt > 400) fn(); };
@@ -892,6 +898,8 @@ class Component extends DCLogic {
       prevHole: () => this.setState({ hole: (h + 17) % 18 }), nextHole: () => { if (!this.openSummary(h)) advance(); },
       showSummary: s.summary === h && mh.complete, summaryTitle: 'Hole ' + (h + 1) + ' complete',
       summaryHoleScore: mh.complete ? toPar(mh.tt - mh.par * 2) : '—', summaryTeamScore: toPar(mc.to.rel), summaryTeamFg: mc.to.rel < 0 ? 'var(--color-accent-700)' : 'var(--color-text)', summaryThru: 'Thru ' + mc.thru,
+      summaryNineLabel: h < 9 ? 'Front 9' : 'Back 9', summaryNineScore: toPar(nine.rel), summaryNineFg: nine.rel < 0 ? 'var(--color-accent-700)' : 'var(--color-text)',
+      summaryNineThru: mc.holes.slice(h < 9 ? 0 : 9, h < 9 ? 9 : 18).filter(x => x.complete).length + ' of 9',
       summaryBack: settled(() => this.setState({ summary: null })), summaryNext: settled(advance),
       nextLabel: h === 17 ? 'Finish · Leaderboard →' : 'Next hole →',
       prizeLeaders, boardRows, boardCols: 'minmax(0,1.5fr) repeat(' + (2 + nineKeys.length) + ',minmax(0,1fr))',
