@@ -152,7 +152,7 @@ if ('serviceWorker' in navigator && window.top === window.self && location.proto
       </div>
       <div style="display:grid;grid-template-columns:1fr 2fr;gap:var(--space-2);padding:var(--space-4)">
         <button class="btn btn-secondary" onClick="{{ prevHole }}" style="height:52px">← Prev</button>
-        <button class="btn btn-primary" onClick="{{ nextHole }}" style="height:52px">{{ nextLabel }}</button>
+        <button class="btn btn-primary" onClick="{{ holeDone }}" style="height:52px">Done</button>
       </div>
 
       <sc-if value="{{ showSummary }}" hint-placeholder-val="{{ false }}">
@@ -529,7 +529,7 @@ class Component extends DCLogic {
     }
   }
 
-  componentWillUnmount() { clearInterval(this.updT); clearTimeout(this.sumT); if (this.checkUpdate) document.removeEventListener('visibilitychange', this.checkUpdate); if (this.onSwChange) navigator.serviceWorker.removeEventListener('controllerchange', this.onSwChange); clearTimeout(this.bootT); if (this.ch) this.sb.removeChannel(this.ch); if (this.onVis) document.removeEventListener('visibilitychange', this.onVis); }
+  componentWillUnmount() { clearInterval(this.updT); if (this.checkUpdate) document.removeEventListener('visibilitychange', this.checkUpdate); if (this.onSwChange) navigator.serviceWorker.removeEventListener('controllerchange', this.onSwChange); clearTimeout(this.bootT); if (this.ch) this.sb.removeChannel(this.ch); if (this.onVis) document.removeEventListener('visibilitychange', this.onVis); }
   componentDidUpdate() { saveUI({ screen: this.state.screen }); }
 
   fail(err) {
@@ -661,16 +661,6 @@ class Component extends DCLogic {
   mutCourse(fn) { const id = this.editId(); this.mut(n => { const c = n.courses.find(x => x.id === id) || n.courses[0]; if (c) fn(c, n); }); }
   mut(fn) { this.setState(s => { const n = JSON.parse(JSON.stringify(s)); fn(n); return n; }); }
 
-  // Hole summary popup: opens once every score is in and the scorer has stopped tapping (+/− can take
-  // several taps), or straight away on "Next hole". Shown once per change, so paging through finished holes skips it.
-  openSummary(h) {
-    const st = this.state;
-    if (this.summaryDue !== h || st.hole !== h || st.screen !== 'score' || st.menuOpen || !st.inProgress || st.myTeam == null || !this.teamCalc(st.myTeam).holes[h].complete) return false;
-    clearTimeout(this.sumT); this.summaryDue = null; this.summaryAt = Date.now();
-    this.setState({ summary: h });
-    return true;
-  }
-
   scoresFor(ti) {
     const s = this.view();
     if (!this.props.simulateComplete) return s.scores[ti];
@@ -792,23 +782,23 @@ class Component extends DCLogic {
     const setScore = (pi, fn) => () => {
       const v0 = this.state.scores[myTeam][pi][h], v = fn(v0 == null ? s.par[h] : v0), ep = s.teams[myTeam].players[pi].epId, evId = s.eventId;
       this.mut(n => { n.scores[myTeam][pi][h] = v; });
-      this.summaryDue = h; clearTimeout(this.sumT); this.sumT = setTimeout(() => this.openSummary(h), 1500);
       if (ep) this.queue('s' + ep + '_' + h, () => this.sb.from('scores').upsert({ event_player_id: ep, event_id: evId, hole: h + 1, strokes: v }), 300);
     };
     const entryRows = s.teams[myTeam].players.map((p, pi) => {
-      const g = mh.gross[pi], st = mh.strokes[pi];
-      const n = g == null ? null : g - st;
+      // A player with no score yet shows par; it's only saved when the scorer taps Done (or the number).
+      const saved = mh.gross[pi], g = saved ?? mh.par, st = mh.strokes[pi];
+      const n = g - st;
       // Golf marks: circle = birdie, double circle = eagle or better; square = bogey, double square = double bogey or worse.
       const mark = v => { const d = v == null ? 0 : v - mh.par; const line = d ? '2px solid currentColor' : '2px solid transparent';
         return { radius: d < 0 ? '50%' : '0', ring: line, ring2: d <= -2 || d >= 2 ? '2px solid currentColor' : 'none', color: d < 0 ? 'var(--color-accent-700)' : 'var(--color-text)' }; };
       const gm = mark(g), nm = mark(n);
       return { name: p.name, hcp: 'HCP ' + p.hcp + ' · ' + p.teeName, dots: '•'.repeat(st), strokesLabel: st ? st + ' handicap stroke' + (st > 1 ? 's' : '') : '',
-        netScore: n ?? '—', netLabel: n == null ? 'Net: no score yet' : 'Net ' + n,
+        netScore: n, netLabel: 'Net ' + n,
         netColor: nm.color, netRadius: nm.radius, netRing: nm.ring, netRing2: nm.ring2,
-        score: g ?? '—', radius: gm.radius,
+        score: g, radius: gm.radius,
         color: gm.color,
         ring: gm.ring, ring2: gm.ring2,
-        fill: () => { if (g == null) setScore(pi, v => v)(); }, dec: setScore(pi, v => Math.max(1, v - 1)), inc: setScore(pi, v => Math.min(15, v + 1)) };
+        fill: () => { if (saved == null) setScore(pi, v => v)(); }, dec: setScore(pi, v => Math.max(1, v - 1)), inc: setScore(pi, v => Math.min(15, v + 1)) };
     }).filter((_, pi) => s.teams[myTeam].players[pi].pid); // no row for an empty player slot
     const dash = v => mh.complete ? v : '—';
     const holeSummary = [];
@@ -818,7 +808,20 @@ class Component extends DCLogic {
 
     const nine = h < 9 ? mc.fo : mc.bo; // the nine being played, for the hole summary popup
     const advance = () => h === 17 ? this.setState({ screen: 'board', summary: null }) : this.setState({ hole: h + 1, summary: null });
-    // Ignore a score tap that lands on the popup just as it opens.
+    // Done: save par for players still without a score, then show the hole summary popup.
+    const holeDone = () => {
+      const pls = s.teams[myTeam].players, evId = s.eventId;
+      if (pls.filter(p => p.pid).length < 2) { advance(); return; } // a hole needs two players to have a team score
+      const blank = pls.map((p, pi) => p.pid && this.state.scores[myTeam][pi][h] == null ? pi : -1).filter(pi => pi >= 0);
+      this.summaryAt = Date.now();
+      this.mut(n => { blank.forEach(pi => { n.scores[myTeam][pi][h] = s.par[h]; }); n.summary = h; });
+      const rows = blank.filter(pi => pls[pi].epId).map(pi => ({ event_player_id: pls[pi].epId, event_id: evId, hole: h + 1, strokes: s.par[h] }));
+      if (!rows.length) return;
+      // Never let a default par replace a score this phone hasn't seen yet; refetch to pick that score up.
+      this.needRefetch = true;
+      this.queue('d' + h, () => this.sb.from('scores').upsert(rows, { onConflict: 'event_player_id,hole', ignoreDuplicates: true }));
+    };
+    // Ignore a double tap on Done that lands on the popup as it opens.
     const settled = fn => () => { if (Date.now() - this.summaryAt > 400) fn(); };
 
     const nineKeys = prizes.filter(p => p.key !== 'bird').map(p => p.key);
@@ -895,7 +898,7 @@ class Component extends DCLogic {
       holeStrip, holeTotal: mh.complete ? (mh.tt - mh.par * 2 === 0 ? 'Even' : toPar(mh.tt - mh.par * 2)) : '—',
       holeTotalFg: mh.complete && mh.tt < mh.par * 2 ? 'var(--color-accent-700)' : 'var(--color-text)',
       holeNo: h + 1, holePar: mh.par, holeSi: s.si[h], entryRows, holeSummary,
-      prevHole: () => this.setState({ hole: (h + 17) % 18 }), nextHole: () => { if (!this.openSummary(h)) advance(); },
+      prevHole: () => this.setState({ hole: (h + 17) % 18 }), holeDone,
       showSummary: s.summary === h && mh.complete, summaryTitle: 'Hole ' + (h + 1) + ' complete',
       summaryHoleScore: mh.complete ? toPar(mh.tt - mh.par * 2) : '—', summaryTeamScore: toPar(mc.to.rel), summaryTeamFg: mc.to.rel < 0 ? 'var(--color-accent-700)' : 'var(--color-text)', summaryThru: 'Thru ' + mc.thru,
       summaryNineLabel: h < 9 ? 'Front 9' : 'Back 9', summaryNineScore: toPar(nine.rel), summaryNineFg: nine.rel < 0 ? 'var(--color-accent-700)' : 'var(--color-text)',
