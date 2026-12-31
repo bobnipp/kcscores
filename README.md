@@ -10,11 +10,11 @@ A phone-first scoring app for 4-player teams: 1 gross + 1 net per hole (or 2 gro
 - `supabase/setup.sql`: database setup (run once in Supabase → SQL Editor)
 - `supabase/add-ghin.sql`: adds the players' GHIN column to a database created before it was in `setup.sql`
 - `supabase/require-ghin.sql`: makes GHIN required in the database; run after every saved player has one
-- `supabase/add-ghost-player.sql`: adds the ghost player columns to a database created before they were in `setup.sql`
+- `supabase/add-ghost-player.sql`: adds the ghost player column to a database created before it was in `setup.sql`
 
 ## Ghost player
 
-With an odd number of players, one of them can play for two teams. In Event setup, add the player to the starting team, then choose them under **Ghost player**, with the hole they switch after and the team they join. The second team needs an open spot. There is one ghost per event.
+When the players don't divide evenly, one of them can play part of the round for every team. In Event setup, fill the teams with the ghost on the starting team, then choose them under **Ghost player**. The round is split evenly between the teams; adjust the switch holes and the order there. A team that already has four players of its own is left out. There is one ghost per event.
 
 A ghost pays one buy-in. Each hole and birdie counts for the team they are on at the time. Every prize is split by the holes each player played for the winning team within that prize's holes, so a ghost who switches after 9 gets a full share of a nine and a half share of birdies and 18 holes.
 
