@@ -328,7 +328,8 @@ if ('serviceWorker' in navigator && window.top === window.self && location.proto
         <sc-if value="{{ idle }}" hint-placeholder-val="{{ true }}">
           <div style="display:flex;align-items:center;gap:var(--space-2);font-size:13px;font-weight:600"><span class="tag {{ eventTagClass }}" style="white-space:nowrap">{{ eventTag }}</span></div>
           <sc-if value="{{ notInProgress }}" hint-placeholder-val="{{ false }}">
-            <button class="btn btn-primary btn-block" onClick="{{ askNew }}" style="height:52px">Start new event</button>
+            <button class="btn btn-primary btn-block" onClick="{{ askNew }}" disabled="{{ noPlayers }}" style="height:52px">Start new event</button>
+            <sc-if value="{{ noPlayers }}" hint-placeholder-val="{{ false }}"><div style="font-size:14px;line-height:1.4">Add a player to a team below to start.</div></sc-if>
           </sc-if>
           <sc-if value="{{ inProgress }}" hint-placeholder-val="{{ true }}">
             <button class="btn btn-secondary btn-block" onClick="{{ askEnd }}" style="height:52px">End event</button>
@@ -342,8 +343,8 @@ if ('serviceWorker' in navigator && window.top === window.self && location.proto
         </sc-if>
         <sc-if value="{{ confirming }}" hint-placeholder-val="{{ false }}">
           <div style="font-family:var(--font-heading);font-weight:800;font-size:22px;line-height:1.1">Start a new event?</div>
-          <div style="font-size:14px;line-height:1.4">Starts a fresh scorecard on the home course with the teams and players below. Past events stay saved.</div>
-          <button class="btn btn-primary btn-block" onClick="{{ newKeep }}" style="height:52px">Start new event</button>
+          <div style="font-size:14px;line-height:1.4">Starts a fresh scorecard on the home course with the teams and players below.</div>
+          <button class="btn btn-primary btn-block" onClick="{{ newKeep }}" disabled="{{ noPlayers }}" style="height:52px">Start new event</button>
           <button class="btn btn-ghost" onClick="{{ cancelNew }}">Cancel</button>
         </sc-if>
       </div>
@@ -1084,13 +1085,13 @@ class Component extends DCLogic {
         remove: () => { if (ed.tees.length < 2) return; this.mutCourse(c => c.tees.splice(i, 1)); if (t.id) this.queue('tD' + t.id, () => this.sb.from('tees').delete().eq('id', t.id)); } })),
       addTee: () => { const id = uuid(), cid = ed.id, rating = ed.par.reduce((a, b) => a + b, 0), sort = ed.tees.length; if (!cid) return; this.mutCourse(c => c.tees.push({ id, name: 'New tees', rating, slope: 113 })); this.queue('tA' + id, () => this.sb.from('tees').insert({ id, course_id: cid, name: 'New tees', rating, slope: 113, sort })); },
       confirming: !!s.confirmNew, notConfirming: !s.confirmNew, newBg: s.confirmNew || s.confirmEnd ? 'var(--color-accent-100)' : 'transparent',
-      askNew: () => this.setState({ confirmNew: true, confirmEnd: false }), cancelNew: () => this.setState({ confirmNew: false, confirmEnd: false }),
+      noPlayers: nPlayers === 0, askNew: () => this.setState({ confirmNew: true, confirmEnd: false }), cancelNew: () => this.setState({ confirmNew: false, confirmEnd: false }),
       newKeep: () => this.startNew(),
       courseCells,
       updateReady: !!s.updateReady, applyUpdate: () => location.reload(),
       menuOpen: !!s.menuOpen, toggleMenu: () => this.setState(st => ({ menuOpen: !st.menuOpen })),
       closeMenu: () => this.setState({ menuOpen: false }),
-      menuItems: [['setup', 'Event setup', (live ? 'Event in progress' : 'No event in progress') + ' · ' + s.course], ['players', 'Players', s.roster.length + ' saved players'], ['courses', 'Courses', s.courses.length + (s.courses.length === 1 ? ' saved course' : ' saved courses')]].map(([k, label, meta]) => ({ label, meta, go: go(k), bar: s.screen === k ? 'var(--color-accent)' : 'transparent' })),
+      menuItems: [['setup', 'Event setup', live ? 'Event in progress · ' + s.course : 'No event in progress'], ['players', 'Players', s.roster.length + ' saved players'], ['courses', 'Courses', s.courses.length + (s.courses.length === 1 ? ' saved course' : ' saved courses')]].map(([k, label, meta]) => ({ label, meta, go: go(k), bar: s.screen === k ? 'var(--color-accent)' : 'transparent' })),
       navItems: [
         ['score', 'Score', 'M17 3a2.83 2.83 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3zM15 5l4 4'],
         ['board', 'Leaderboard', 'M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2z'],
